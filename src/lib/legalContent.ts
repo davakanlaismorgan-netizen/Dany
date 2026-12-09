@@ -1,4 +1,5 @@
 import { formatXof, PREMIUM_PRICE_XOF } from '@/lib/plans';
+import { PROVIDER_LABEL } from '@/lib/paymentProvider';
 
 // Version des textes : enregistrée avec l'acceptation des CGU à l'inscription (profiles.terms_version).
 export const LEGAL_VERSION = '2026-10';
@@ -35,7 +36,7 @@ export function getLegalDoc(slug: LegalSlug, lang: 'fr' | 'en', c: LegalContext)
           "Le plan Gratuit comprend jusqu'à 3 projets, 5 visualisations et des jeux de données de 10 000 lignes maximum.",
           `Le plan Premium (${price} par mois) lève ces limites. Le plan Entreprise est proposé sur devis. Les prix applicables sont ceux affichés au moment du paiement.`] },
         { heading: '4. Paiement', paragraphs: [
-          "Le paiement s'effectue par mobile money ou carte bancaire via le prestataire KKiaPay. Chaque paiement donne accès au plan Premium pour un mois ; il n'y a ni abonnement ni renouvellement automatique : vous renouvelez quand vous le souhaitez.",
+          `Le paiement s'effectue par mobile money ou carte bancaire via le prestataire ${PROVIDER_LABEL}. Chaque paiement donne accès au plan Premium pour un mois ; il n'y a ni abonnement ni renouvellement automatique : vous renouvelez quand vous le souhaitez.`,
           "À l'échéance, votre compte repasse au plan Gratuit. Vos données sont conservées ; seules les limites du plan Gratuit s'appliquent de nouveau aux nouvelles créations. Nous ne recevons ni ne conservons vos numéros de carte ou de mobile money."] },
         { heading: '5. Remboursement', paragraphs: [
           `Les paiements ne sont pas remboursables, sauf erreur de facturation ou défaillance du service imputable à l'éditeur. Toute demande est examinée au cas par cas en écrivant à ${contact}.`] },
@@ -65,7 +66,7 @@ export function getLegalDoc(slug: LegalSlug, lang: 'fr' | 'en', c: LegalContext)
           'The Free plan includes up to 3 projects, 5 visualizations and datasets of up to 10,000 rows.',
           `The Premium plan (${price} per month) removes these limits. The Enterprise plan is available on quotation. The applicable prices are those displayed at the time of payment.`] },
         { heading: '4. Payment', paragraphs: [
-          'Payment is made by mobile money or bank card through the provider KKiaPay. Each payment grants access to Premium for one month; there is no subscription and no automatic renewal: you renew whenever you wish.',
+          `Payment is made by mobile money or bank card through the provider ${PROVIDER_LABEL}. Each payment grants access to Premium for one month; there is no subscription and no automatic renewal: you renew whenever you wish.`,
           'When the period ends, your account returns to the Free plan. Your data is kept; only the Free plan limits apply again to new items. We neither receive nor store your card or mobile money numbers.'] },
         { heading: '5. Refunds', paragraphs: [
           `Payments are non-refundable, except in case of a billing error or a service failure attributable to the publisher. Each request is reviewed case by case by writing to ${contact}.`] },
@@ -95,11 +96,11 @@ export function getLegalDoc(slug: LegalSlug, lang: 'fr' | 'en', c: LegalContext)
         { heading: '1. Responsable du traitement', paragraphs: [
           `${c.company}${address}. Contact pour toute question relative à vos données : ${contact}.`] },
         { heading: '2. Données que nous traitons', paragraphs: [
-          "Compte : adresse email, nom, société, et, si vous les renseignez, téléphone et pays. Contenu : les projets, jeux de données, visualisations et autres éléments que vous créez ou importez. Paiement : référence de transaction, montant, date et mode de paiement (nous ne recevons ni ne conservons vos numéros de carte ou de mobile money, traités par KKiaPay). Acceptation des conditions : date et version. Techniques : journaux de connexion et adresse IP traités par nos hébergeurs pour assurer la sécurité du service."] },
+          `Compte : adresse email, nom, société, et, si vous les renseignez, téléphone et pays. Contenu : les projets, jeux de données, visualisations et autres éléments que vous créez ou importez. Paiement : référence de transaction, montant, date et mode de paiement (nous ne recevons ni ne conservons vos numéros de carte ou de mobile money, traités par ${PROVIDER_LABEL}). Acceptation des conditions : date et version. Techniques : journaux de connexion et adresse IP traités par nos hébergeurs pour assurer la sécurité du service.`] },
         { heading: '3. Finalités et bases légales', paragraphs: [
           "Fournir le service et gérer votre compte (exécution du contrat) ; facturer et respecter nos obligations comptables (obligation légale) ; assurer la sécurité et prévenir la fraude (intérêt légitime). Nous n'utilisons pas vos données à des fins publicitaires et nous ne les vendons pas."] },
         { heading: '4. Prestataires (sous-traitants)', paragraphs: [
-          "Supabase (base de données, authentification, stockage des fichiers), Vercel (hébergement du site), KKiaPay (paiements) et, lorsqu'ils sont activés, un prestataire d'envoi d'emails et un outil de suivi des erreurs. Ces prestataires n'agissent que sur nos instructions."] },
+          `Supabase (base de données, authentification, stockage des fichiers), Vercel (hébergement du site), ${PROVIDER_LABEL} (paiements) et, lorsqu'ils sont activés, un prestataire d'envoi d'emails et un outil de suivi des erreurs. Ces prestataires n'agissent que sur nos instructions.`] },
         { heading: '5. Transferts hors de votre pays', paragraphs: [
           "Certains prestataires peuvent héberger des données en dehors de votre pays. Nous nous assurons qu'ils offrent des garanties appropriées de protection."] },
         { heading: '6. Durées de conservation', paragraphs: [
@@ -119,11 +120,11 @@ export function getLegalDoc(slug: LegalSlug, lang: 'fr' | 'en', c: LegalContext)
         { heading: '1. Data controller', paragraphs: [
           `${c.company}${address}. Contact for any question about your data: ${contact}.`] },
         { heading: '2. Data we process', paragraphs: [
-          'Account: email address, name, company and, if you provide them, phone and country. Content: the projects, datasets, visualizations and other items you create or import. Payment: transaction reference, amount, date and payment method (we neither receive nor store your card or mobile money numbers, which are handled by KKiaPay). Terms acceptance: date and version. Technical: connection logs and IP address processed by our hosting providers to keep the service secure.'] },
+          `Account: email address, name, company and, if you provide them, phone and country. Content: the projects, datasets, visualizations and other items you create or import. Payment: transaction reference, amount, date and payment method (we neither receive nor store your card or mobile money numbers, which are handled by ${PROVIDER_LABEL}). Terms acceptance: date and version. Technical: connection logs and IP address processed by our hosting providers to keep the service secure.`] },
         { heading: '3. Purposes and legal bases', paragraphs: [
           'To provide the service and manage your account (performance of the contract); to invoice and meet our accounting obligations (legal obligation); to ensure security and prevent fraud (legitimate interest). We do not use your data for advertising and we do not sell it.'] },
         { heading: '4. Service providers (processors)', paragraphs: [
-          'Supabase (database, authentication, file storage), Vercel (website hosting), KKiaPay (payments) and, when enabled, an email delivery provider and an error-monitoring tool. These providers act only on our instructions.'] },
+          `Supabase (database, authentication, file storage), Vercel (website hosting), ${PROVIDER_LABEL} (payments) and, when enabled, an email delivery provider and an error-monitoring tool. These providers act only on our instructions.`] },
         { heading: '5. Transfers outside your country', paragraphs: [
           'Some providers may host data outside your country. We make sure they offer appropriate safeguards.'] },
         { heading: '6. Retention', paragraphs: [
@@ -147,7 +148,7 @@ export function getLegalDoc(slug: LegalSlug, lang: 'fr' | 'en', c: LegalContext)
     sections: [
       { heading: 'Éditeur du site', paragraphs: lines([['Raison sociale', c.company], ['Adresse', c.address], ['Immatriculation', c.registration], ['Contact', c.email]]) },
       { heading: 'Hébergement', paragraphs: ["Site : Vercel Inc. Données et authentification : Supabase, Inc. (région choisie par l'éditeur)."] },
-      { heading: 'Paiements', paragraphs: ["Les paiements sont traités par KKiaPay. L'éditeur ne reçoit ni ne conserve les numéros de carte ou de mobile money."] },
+      { heading: 'Paiements', paragraphs: [`Les paiements sont traités par ${PROVIDER_LABEL}. L'éditeur ne reçoit ni ne conserve les numéros de carte ou de mobile money.`] },
       { heading: 'Propriété intellectuelle', paragraphs: ['Le nom DAS, le logo et les contenus du site sont protégés. Toute reproduction non autorisée est interdite. Les marques citées appartiennent à leurs propriétaires respectifs.'] },
     ],
   } : {
@@ -155,7 +156,7 @@ export function getLegalDoc(slug: LegalSlug, lang: 'fr' | 'en', c: LegalContext)
     sections: [
       { heading: 'Publisher', paragraphs: lines([['Company', c.company], ['Address', c.address], ['Registration', c.registration], ['Contact', c.email]]) },
       { heading: 'Hosting', paragraphs: ['Website: Vercel Inc. Data and authentication: Supabase, Inc. (region chosen by the publisher).'] },
-      { heading: 'Payments', paragraphs: ['Payments are processed by KKiaPay. The publisher neither receives nor stores card or mobile money numbers.'] },
+      { heading: 'Payments', paragraphs: [`Payments are processed by ${PROVIDER_LABEL}. The publisher neither receives nor stores card or mobile money numbers.`] },
       { heading: 'Intellectual property', paragraphs: ['The DAS name, the logo and the site content are protected. Any unauthorized reproduction is prohibited. Trademarks mentioned belong to their respective owners.'] },
     ],
   };

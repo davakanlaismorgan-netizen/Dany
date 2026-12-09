@@ -1,5 +1,5 @@
 import { buildCors, jsonResponse } from "../_shared/http.ts";
-import { isUuid } from "../_shared/kkiapay.ts";
+import { isUuid } from "../_shared/billing.ts";
 import { type BrevoConfig, brevoConfig, type EmailMessage, escapeHtml, type SendResult } from "../_shared/brevo.ts";
 
 export const COOLDOWN_SECONDS = 600; // 10 min entre deux e-mails pour la même invitation

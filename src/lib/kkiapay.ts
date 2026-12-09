@@ -7,6 +7,7 @@ import {
   type ListenerData,
 } from 'kkiapay';
 import { supabase } from '@/lib/supabase';
+import { errorCodeFrom, VerifyError } from '@/lib/paymentErrors';
 
 const KKIAPAY_PUBLIC_KEY = import.meta.env.VITE_KKIAPAY_PUBLIC_KEY as string | undefined;
 const KKIAPAY_SANDBOX = import.meta.env.VITE_KKIAPAY_SANDBOX === 'true';
@@ -70,28 +71,6 @@ export function openPaymentWidget(options: KkiapayPaymentOptions) {
   });
 }
 
-export type VerifyErrorCode =
-  | 'unauthorized'
-  | 'invalid_request'
-  | 'payment_not_successful'
-  | 'amount_mismatch'
-  | 'already_used'
-  | 'provider_unavailable'
-  | 'rate_limited'
-  | 'server_error'
-  | 'network';
-
-export class VerifyError extends Error {
-  constructor(public code: VerifyErrorCode) {
-    super(code);
-  }
-}
-
-const KNOWN_CODES: VerifyErrorCode[] = [
-  'unauthorized', 'invalid_request', 'payment_not_successful', 'amount_mismatch',
-  'already_used', 'provider_unavailable', 'rate_limited', 'server_error',
-];
-
 // Demande au serveur de confirmer le paiement auprès de KKiaPay. Le client n'envoie que la
 // référence de transaction : le plan et le montant sont déterminés côté serveur.
 export async function verifyTransaction(
@@ -116,8 +95,7 @@ export async function verifyTransaction(
 
   const body = await response.json().catch(() => ({}));
   if (!response.ok || body.verified !== true) {
-    const code = KNOWN_CODES.find((c) => c === body.error) ?? 'server_error';
-    throw new VerifyError(code);
+    throw new VerifyError(errorCodeFrom(body.error));
   }
   return { plan: String(body.plan), expiresAt: body.expires_at ?? null };
 }

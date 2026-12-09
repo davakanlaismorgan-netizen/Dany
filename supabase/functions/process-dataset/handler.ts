@@ -1,5 +1,5 @@
 import { buildCors, jsonResponse } from "../_shared/http.ts";
-import { isUuid } from "../_shared/kkiapay.ts";
+import { isUuid } from "../_shared/billing.ts";
 import { DatasetError, type DatasetProfile, profileFile } from "../_shared/dataset.ts";
 
 export const MAX_FILE_BYTES = 50 * 1024 * 1024;

@@ -1,5 +1,5 @@
 import { buildCors, jsonResponse } from "../_shared/http.ts";
-import { isUuid } from "../_shared/kkiapay.ts";
+import { isUuid } from "../_shared/billing.ts";
 import { CryptoConfigError, decryptKey, importMasterKey } from "../_shared/aicrypto.ts";
 import { buildFactsText, buildSystemPrompt, computeColumnStats, type FactsInput, MAX_STATS_ROWS } from "../_shared/facts.ts";
 import { type ChatMessage, type LlmResult, modelFor, type Provider, PROVIDERS } from "../_shared/llm.ts";
