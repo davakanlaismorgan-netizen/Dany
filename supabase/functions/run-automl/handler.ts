@@ -1,5 +1,5 @@
 import { buildCors, jsonResponse } from "../_shared/http.ts";
-import { isUuid } from "../_shared/kkiapay.ts";
+import { isUuid } from "../_shared/billing.ts";
 import { DatasetError } from "../_shared/dataset.ts";
 import { parseTable } from "../_shared/pipeline.ts";
 import { type AutoMlResult, AutoMlError, type Plan, prepare, runAutoMl, type Task } from "../_shared/automl.ts";

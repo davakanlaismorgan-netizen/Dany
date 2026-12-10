@@ -1,5 +1,5 @@
 // Prix du plan Premium en FCFA (XOF), paiement mensuel via KKiaPay.
-// À garder identique à PLAN_PRICES_XOF dans supabase/functions/_shared/kkiapay.ts :
+// À garder identique à PLAN_PRICES_XOF dans supabase/functions/_shared/billing.ts :
 // c'est le serveur qui fait foi (le plan est déduit du montant réellement payé).
 export const PREMIUM_PRICE_XOF = 17900;
 

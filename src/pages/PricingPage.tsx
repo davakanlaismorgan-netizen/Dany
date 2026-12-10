@@ -8,6 +8,7 @@ import { CheckoutBanner } from '@/components/CheckoutBanner';
 import { LogoMark } from '@/components/LogoMark';
 import { formatXof, PREMIUM_PRICE_XOF } from '@/lib/plans';
 import { CONTACT_EMAIL } from '@/lib/config';
+import { PAYMENT_PROVIDER, PROVIDER_LABEL } from '@/lib/paymentProvider';
 
 export default function PricingPage() {
   const { t, lang } = useI18n();
@@ -41,7 +42,7 @@ export default function PricingPage() {
     },
   ];
 
-  const paymentMethods = lang === 'fr'
+  const paymentMethods = (lang === 'fr'
     ? [
         { name: 'MTN MoMo', desc: 'MTN Mobile Money', icon: Smartphone },
         { name: 'Orange Money', desc: 'Orange Mobile Money', icon: Smartphone },
@@ -55,17 +56,23 @@ export default function PricingPage() {
         { name: 'Wave', desc: 'Wave Transfer', icon: Smartphone },
         { name: 'Airtel Money', desc: 'Airtel Mobile Money', icon: Smartphone },
         { name: 'Visa / Mastercard', desc: 'Credit / Debit Card', icon: CreditCard },
-      ];
+      ]).map((pm) => (PAYMENT_PROVIDER === 'saspay' && pm.name === 'Airtel Money'
+        ? { name: 'Moov Money', desc: 'Moov Mobile Money', icon: Smartphone }
+        : pm));
+
+  // Les réseaux mobile money varient selon le prestataire et le pays du client.
+  const NETWORKS_FR = PAYMENT_PROVIDER === 'saspay' ? 'MTN, Moov, Orange, Wave… selon votre pays' : 'MTN, Orange, Wave, Airtel';
+  const NETWORKS_EN = PAYMENT_PROVIDER === 'saspay' ? 'MTN, Moov, Orange, Wave… depending on your country' : 'MTN, Orange, Wave, Airtel';
 
   const faqs = lang === 'fr' ? [
-    { q: 'Comment fonctionne le paiement de Premium ?', a: "Premium se paie une fois par mois, par mobile money ou carte bancaire via KKiaPay. Il n'y a ni abonnement ni prélèvement automatique : vous renouvelez quand vous le souhaitez, depuis les Paramètres." },
-    { q: 'Quels moyens de paiement sont acceptés ?', a: 'Nous acceptons le mobile money (MTN, Orange, Wave, Airtel) et les cartes bancaires (Visa, Mastercard) via Kkiapay.' },
+    { q: 'Comment fonctionne le paiement de Premium ?', a: `Premium se paie une fois par mois, par mobile money ou carte bancaire via ${PROVIDER_LABEL}. Il n'y a ni abonnement ni prélèvement automatique : vous renouvelez quand vous le souhaitez, depuis les Paramètres.` },
+    { q: 'Quels moyens de paiement sont acceptés ?', a: `Nous acceptons le mobile money (${NETWORKS_FR}) et les cartes bancaires (Visa, Mastercard) via ${PROVIDER_LABEL}.` },
     { q: 'Que se passe-t-il à la fin de ma période Premium ?', a: "Votre compte repasse au plan gratuit. Vos projets et vos données sont conservés ; seules les limites du plan gratuit s'appliquent de nouveau aux nouvelles créations." },
     { q: 'Proposez-vous des réductions pour les startups africaines ?', a: 'Oui, nous offrons une tarification spéciale pour les startups africaines et les ONG. Contactez notre équipe commerciale.' },
     { q: 'Que deviennent mes données si je supprime mon compte ?', a: 'Vous pouvez supprimer votre compte à tout moment depuis les Paramètres : vos projets, jeux de données et fichiers sont alors effacés définitivement.' },
   ] : [
-    { q: 'How does Premium billing work?', a: 'Premium is paid once a month by mobile money or card through KKiaPay. There is no subscription and no automatic charge: you renew whenever you want, from Settings.' },
-    { q: 'What payment methods are supported?', a: 'We support mobile money (MTN, Orange, Wave, Airtel) and credit/debit cards (Visa, Mastercard) via Kkiapay.' },
+    { q: 'How does Premium billing work?', a: `Premium is paid once a month by mobile money or card through ${PROVIDER_LABEL}. There is no subscription and no automatic charge: you renew whenever you want, from Settings.` },
+    { q: 'What payment methods are supported?', a: `We support mobile money (${NETWORKS_EN}) and credit/debit cards (Visa, Mastercard) via ${PROVIDER_LABEL}.` },
     { q: 'What happens when my Premium period ends?', a: 'Your account goes back to the free plan. Your projects and data are kept; only the free plan limits apply again to new items.' },
     { q: 'Do you offer discounts for African startups?', a: 'Yes, we offer special pricing for early-stage African startups and NGOs. Contact our sales team for details.' },
     { q: 'What happens to my data if I delete my account?', a: 'You can delete your account at any time from Settings: your projects, datasets and files are then permanently erased.' },
@@ -183,7 +190,7 @@ export default function PricingPage() {
               );
             })}
           </div>
-          <p className="mt-6 text-xs text-neutral-400">Powered by Kkiapay</p>
+          <p className="mt-6 text-xs text-neutral-400">Powered by {PROVIDER_LABEL}</p>
         </div>
       </div>
 

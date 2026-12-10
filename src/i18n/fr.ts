@@ -39,7 +39,7 @@ export const fr: Record<string, string> = {
   'landing.howitworks.step4.desc': "Créez des visualisations à partir de vos données. Exportez vos résultats en rapports PDF ou CSV.",
   'landing.pricing.title': 'Tarification simple et transparente',
   'landing.pricing.subtitle': 'Commencez gratuitement. Évoluez selon vos besoins. Payez par carte ou mobile money.',
-  'landing.pricing.methods': "Payez par mobile money ou carte, via KKiaPay.",
+  'landing.pricing.methods': "Payez par mobile money ou carte.",
   'landing.cta.title': 'Prêt à démocratiser vos données ?',
   'landing.cta.subtitle': "Transformez vos données brutes en décisions concrètes, sans écrire de code.",
   'landing.cta.button': 'Commencer Gratuitement',

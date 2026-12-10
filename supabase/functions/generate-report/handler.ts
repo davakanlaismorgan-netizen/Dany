@@ -1,5 +1,5 @@
 import { buildCors, jsonResponse } from "../_shared/http.ts";
-import { isUuid } from "../_shared/kkiapay.ts";
+import { isUuid } from "../_shared/billing.ts";
 import { parseJpeg, stripControl } from "../_shared/pdf.ts";
 import {
   type Brand, buildReport, type DatasetRow, type Lang, type ModelRow, type ReportInput, reportTitle, type Template, TEMPLATES,

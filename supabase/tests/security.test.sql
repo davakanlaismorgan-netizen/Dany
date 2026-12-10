@@ -701,6 +701,29 @@ select tests.expect_val('compte supprimé: ses créations chez A restent (create
   $q$select (count(*) = 1 and bool_and(created_by is null))::text from public.datasets where name = 'ds par C'$q$, 'true');
 
 
+-- ----- Pages de paiement SasPay (checkout_sessions) : réservées au serveur -----
+select tests.expect_ok('service_role crée une session de paiement', 'service_role', null, null,
+  $q$insert into public.checkout_sessions (id, user_id, provider, provider_session_id, plan, amount, currency)
+     values ('aaaaaaaa-5555-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-00000000000a', 'saspay', 'S-1', 'premium', 17900, 'XOF')$q$);
+select tests.expect_fail('ATTAQUE: un client ne peut pas lire checkout_sessions', 'authenticated', 'aaaaaaaa-0000-0000-0000-00000000000a'::uuid, 'a@test.dev',
+  $q$select count(*) from public.checkout_sessions$q$, 'permission denied');
+select tests.expect_fail('ATTAQUE: un client ne peut pas créer sa propre session à 1 FCFA', 'authenticated', 'aaaaaaaa-0000-0000-0000-00000000000a'::uuid, 'a@test.dev',
+  $q$insert into public.checkout_sessions (user_id, provider, provider_session_id, plan, amount, currency)
+     values ('aaaaaaaa-0000-0000-0000-00000000000a', 'saspay', 'S-2', 'premium', 1, 'XOF')$q$, 'permission denied');
+select tests.expect_fail('ATTAQUE: un client ne peut pas marquer une session payée', 'authenticated', 'aaaaaaaa-0000-0000-0000-00000000000a'::uuid, 'a@test.dev',
+  $q$update public.checkout_sessions set status = 'paid'$q$, 'permission denied');
+select tests.expect_fail('ATTAQUE: anon ne peut pas lire checkout_sessions', 'anon', null, null,
+  $q$select count(*) from public.checkout_sessions$q$, 'permission denied');
+select tests.expect_ok('service_role rattache une transaction à la session', 'service_role', null, null,
+  $q$update public.checkout_sessions set status = 'paid', transaction_id = 'T-1' where id = 'aaaaaaaa-5555-0000-0000-000000000001'$q$);
+select tests.expect_fail('une transaction ne peut pas servir à deux sessions', 'service_role', null, null,
+  $q$insert into public.checkout_sessions (user_id, provider, provider_session_id, plan, amount, currency, transaction_id)
+     values ('aaaaaaaa-0000-0000-0000-00000000000a', 'saspay', 'S-3', 'premium', 17900, 'XOF', 'T-1')$q$, 'duplicate key');
+select tests.expect_fail('montant négatif ou nul refusé', 'service_role', null, null,
+  $q$insert into public.checkout_sessions (user_id, provider, provider_session_id, plan, amount, currency)
+     values ('aaaaaaaa-0000-0000-0000-00000000000a', 'saspay', 'S-4', 'premium', 0, 'XOF')$q$, 'check');
+
+
 -- ===== Bilan =====
 select n, case when ok then 'PASS' else 'FAIL' end as resultat, label, case when ok then '' else detail end as detail
   from tests.results order by n;

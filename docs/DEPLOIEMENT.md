@@ -3,7 +3,7 @@
 Prérequis : Node.js 22 ou plus (24 recommandé ; Node 20 n'est plus supporté depuis le 30 avril 2026).
 
 Ce guide remplace l'hébergement géré par Bolt : votre propre Supabase (base, auth, fichiers, fonctions),
-Vercel pour le site, KKiaPay pour les paiements. Comptez environ une heure la première fois.
+Vercel pour le site, KKiaPay ou SasPay pour les paiements. Comptez environ une heure la première fois.
 
 Architecture : le navigateur parle à Supabase (RLS) ; les paiements passent par deux fonctions serveur
 (`verify-kkiapay`, `kkiapay-webhook`) qui sont les **seules** à pouvoir activer un abonnement.
@@ -47,6 +47,40 @@ Architecture : le navigateur parle à Supabase (RLS) ; les paiements passent par
 2. Webhook : URL `https://<REFERENCE>.supabase.co/functions/v1/kkiapay-webhook`, avec comme « secret hash »
    exactement la valeur de `KKIAPAY_WEBHOOK_SECRET`.
 3. Testez entièrement en bac à sable avant de passer en production (étape 5).
+
+## 2 bis. SasPay (en remplacement de KKiaPay)
+
+DAS sait utiliser SasPay à la place de KKiaPay. L'interrupteur est la variable `VITE_PAYMENT_PROVIDER` : tant qu'elle
+vaut `kkiapay` (ou n'existe pas), rien ne change. KKiaPay reste donc actif jusqu'à la fin de votre recette SasPay.
+
+Fonctionnement : le serveur crée la page de paiement SasPay (`create-saspay-checkout`), le client y est redirigé
+puis revient sur `/pricing?checkout=<référence>` où `verify-saspay` relit le statut, le montant et la devise chez
+SasPay avant d'activer Premium. `saspay-webhook` sert de filet de sécurité si le client ferme l'onglet.
+
+1. Créez votre compte marchand sur saspay.me et faites valider votre KYC (nécessaire avant d'obtenir une clé de production).
+2. Récupérez la clé **secrète de test** (`sk_test_...`) dans le tableau de bord. Elle ne va jamais dans le front ni dans Vercel.
+3. Secrets et fonctions :
+   ```bash
+   npx supabase secrets set SASPAY_SECRET_KEY=sk_test_... SASPAY_ALLOW_SANDBOX=true SITE_URL=https://<votre-domaine>
+   npx supabase functions deploy create-saspay-checkout
+   npx supabase functions deploy verify-saspay
+   npx supabase functions deploy saspay-webhook --no-verify-jwt
+   ```
+4. Dans le tableau de bord SasPay, créez un webhook : URL `https://<REFERENCE>.supabase.co/functions/v1/saspay-webhook`,
+   événement `transaction.success`. Copiez le secret de signature qu'il vous donne, puis :
+   ```bash
+   npx supabase secrets set SASPAY_WEBHOOK_SECRET=<secret de signature SasPay>
+   ```
+5. Appliquez la migration (`npx supabase db push`) : elle crée la table `checkout_sessions`, réservée au serveur.
+6. Sur Vercel, passez `VITE_PAYMENT_PROVIDER=saspay` et **redéployez** (les variables `VITE_` sont figées à la compilation).
+7. Recette (voir la section 4, avec la carte et le mobile money de test de SasPay), puis production :
+   remplacez la clé par `sk_live_...` (`supabase secrets set`) et **supprimez** l'autorisation de test
+   (`npx supabase secrets unset SASPAY_ALLOW_SANDBOX`). Le mode est déduit du préfixe de la clé, et une clé `sk_test_...`
+   est refusée sans `SASPAY_ALLOW_SANDBOX=true` : un paiement de test active un vrai Premium, donc une clé de test
+   oubliée en production l'offrirait à tout le monde.
+   Les sessions et paiements de test (`saspay-sandbox`) ne peuvent pas être validés avec la clé de production.
+
+Pas de clé publique côté navigateur : SasPay n'a pas besoin de `VITE_KKIAPAY_*`.
 
 ## 3. Vercel
 

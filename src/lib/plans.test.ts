@@ -4,9 +4,9 @@ import { formatXof, FREE_LIMITS, PREMIUM_PRICE_XOF } from './plans';
 
 describe('prix Premium', () => {
   it('est identique côté interface et côté serveur (le serveur fait foi pour le montant encaissé)', () => {
-    const server = readFileSync('supabase/functions/_shared/kkiapay.ts', 'utf8');
+    const server = readFileSync('supabase/functions/_shared/billing.ts', 'utf8');
     const match = /PLAN_PRICES_XOF\s*=\s*\{\s*premium:\s*(\d+)/.exec(server);
-    expect(match, 'PLAN_PRICES_XOF introuvable dans _shared/kkiapay.ts').not.toBeNull();
+    expect(match, 'PLAN_PRICES_XOF introuvable dans _shared/billing.ts').not.toBeNull();
     expect(Number(match![1])).toBe(PREMIUM_PRICE_XOF);
   });
 
