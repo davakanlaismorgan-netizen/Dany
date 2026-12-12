@@ -8,7 +8,7 @@ import { CheckoutBanner } from '@/components/CheckoutBanner';
 import { LogoMark } from '@/components/LogoMark';
 import { formatXof, PREMIUM_PRICE_XOF } from '@/lib/plans';
 import { CONTACT_EMAIL } from '@/lib/config';
-import { PAYMENT_PROVIDER, PROVIDER_LABEL } from '@/lib/paymentProvider';
+import { PROVIDER_LABEL } from '@/lib/paymentProvider';
 
 export default function PricingPage() {
   const { t, lang } = useI18n();
@@ -47,22 +47,20 @@ export default function PricingPage() {
         { name: 'MTN MoMo', desc: 'MTN Mobile Money', icon: Smartphone },
         { name: 'Orange Money', desc: 'Orange Mobile Money', icon: Smartphone },
         { name: 'Wave', desc: 'Transfert Wave', icon: Smartphone },
-        { name: 'Airtel Money', desc: 'Airtel Mobile Money', icon: Smartphone },
+        { name: 'Moov Money', desc: 'Moov Mobile Money', icon: Smartphone },
         { name: 'Visa / Mastercard', desc: 'Carte de crédit / débit', icon: CreditCard },
       ]
     : [
         { name: 'MTN MoMo', desc: 'MTN Mobile Money', icon: Smartphone },
         { name: 'Orange Money', desc: 'Orange Mobile Money', icon: Smartphone },
         { name: 'Wave', desc: 'Wave Transfer', icon: Smartphone },
-        { name: 'Airtel Money', desc: 'Airtel Mobile Money', icon: Smartphone },
+        { name: 'Moov Money', desc: 'Moov Mobile Money', icon: Smartphone },
         { name: 'Visa / Mastercard', desc: 'Credit / Debit Card', icon: CreditCard },
-      ]).map((pm) => (PAYMENT_PROVIDER === 'saspay' && pm.name === 'Airtel Money'
-        ? { name: 'Moov Money', desc: 'Moov Mobile Money', icon: Smartphone }
-        : pm));
+      ]);
 
-  // Les réseaux mobile money varient selon le prestataire et le pays du client.
-  const NETWORKS_FR = PAYMENT_PROVIDER === 'saspay' ? 'MTN, Moov, Orange, Wave… selon votre pays' : 'MTN, Orange, Wave, Airtel';
-  const NETWORKS_EN = PAYMENT_PROVIDER === 'saspay' ? 'MTN, Moov, Orange, Wave… depending on your country' : 'MTN, Orange, Wave, Airtel';
+  // Les réseaux mobile money varient selon le pays du client.
+  const NETWORKS_FR = 'MTN, Moov, Orange, Wave… selon votre pays';
+  const NETWORKS_EN = 'MTN, Moov, Orange, Wave… depending on your country';
 
   const faqs = lang === 'fr' ? [
     { q: 'Comment fonctionne le paiement de Premium ?', a: `Premium se paie une fois par mois, par mobile money ou carte bancaire via ${PROVIDER_LABEL}. Il n'y a ni abonnement ni prélèvement automatique : vous renouvelez quand vous le souhaitez, depuis les Paramètres.` },

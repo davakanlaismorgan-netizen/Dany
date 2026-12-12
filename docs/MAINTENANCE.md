@@ -11,7 +11,7 @@ Mises à jour compatibles appliquées (`npm update`). **Montées de version maje
 | eslint / @eslint/js / typescript | 9 → 10 / 5.6 → 7 | |
 | lucide-react | 0.446 → 1.x | icônes renommées possibles |
 
-`npm audit` signale 3 vulnérabilités « high » **uniquement via `kkiapay` → `rollup-plugin-terser` → `serialize-javascript`** : ce sont des outils de *build* embarqués comme dépendances du SDK KKiaPay, absents du bundle navigateur. Le correctif proposé (`kkiapay@1.0.8`) est un changement cassant à tester avec le widget réel. À surveiller, non exploitable à l'exécution d'après l'analyse du chemin de dépendances (non vérifiée par un test d'exploitation).
+Les anciennes alertes `npm audit` venaient uniquement du SDK `kkiapay`, qui a été retiré avec KKiaPay : relancez `npm audit` pour vérifier l'état actuel.
 
 ## Code
 - `SettingsPage.tsx` (~560 lignes) reste à découper en un composant par onglet.
