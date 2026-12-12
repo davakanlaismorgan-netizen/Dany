@@ -1,16 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
-import { openPaymentWidget, verifyTransaction } from '@/lib/kkiapay';
 import { VerifyError } from '@/lib/paymentErrors';
-import { PAYMENT_PROVIDER } from '@/lib/paymentProvider';
 import { createSaspayCheckout, verifySaspayPayment } from '@/lib/saspay';
-import { PREMIUM_PRICE_XOF } from '@/lib/plans';
 import { reportError } from '@/lib/report';
 
 export type CheckoutStatus =
   | 'idle'
-  | 'paying'        // widget KKiaPay ouvert, ou redirection vers la page de paiement SasPay
+  | 'paying'        // redirection vers la page de paiement SasPay
   | 'verifying'     // paiement effectué, confirmation serveur en cours
   | 'success'
   | 'failed'        // paiement refusé / annulé / montant invalide
@@ -20,24 +17,22 @@ export type CheckoutStatus =
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Flux d'achat Premium partagé par la page Tarifs et les Paramètres.
-//   - KKiaPay : widget dans la page, puis confirmation de la référence de transaction.
-//   - SasPay : le serveur crée la page de paiement, le client y est redirigé puis revient sur
-//     /pricing?checkout=<référence de session> où le paiement est confirmé côté serveur.
+// SasPay : le serveur crée la page de paiement, le client y est redirigé puis revient sur
+// /pricing?checkout=<référence de session> où le paiement est confirmé côté serveur.
 export function useCheckout() {
-  const { user, profile, refreshProfile } = useAuth();
+  const { user, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [status, setStatus] = useState<CheckoutStatus>('idle');
   const [reference, setReference] = useState<string | null>(null);
   const returnHandled = useRef(false);
 
-  // `ref` : identifiant de transaction (KKiaPay) ou référence de la session de paiement (SasPay).
+  // `ref` : référence de la session de paiement (SasPay).
   const verify = useCallback(async (ref: string) => {
     setReference(ref);
     setStatus('verifying');
     try {
-      if (PAYMENT_PROVIDER === 'saspay') await verifySaspayPayment(ref);
-      else await verifyTransaction(ref);
+      await verifySaspayPayment(ref);
       await refreshProfile();
       setStatus('success');
     } catch (err) {
@@ -53,7 +48,7 @@ export function useCheckout() {
 
   // Retour de la page de paiement SasPay : la référence de session est dans l'adresse.
   useEffect(() => {
-    if (PAYMENT_PROVIDER !== 'saspay' || !user || returnHandled.current) return;
+    if (!user || returnHandled.current) return;
     const params = new URLSearchParams(location.search);
     const ref = params.get('checkout');
     if (!ref || !UUID_RE.test(ref)) return;
@@ -74,7 +69,7 @@ export function useCheckout() {
     return () => window.removeEventListener('pageshow', onShow);
   }, []);
 
-  const start = useCallback((opts?: { phone?: string }) => {
+  const start = useCallback(() => {
     if (!user) {
       // Pas de paiement sans compte : on ramène l'utilisateur ici après connexion.
       navigate('/auth/login', { state: { from: '/pricing' } });
@@ -83,35 +78,15 @@ export function useCheckout() {
     setReference(null);
     setStatus('paying');
 
-    if (PAYMENT_PROVIDER === 'saspay') {
-      void (async () => {
-        try {
-          window.location.assign(await createSaspayCheckout());
-        } catch (err) {
-          reportError(err, { where: 'useCheckout.open' });
-          setStatus('failed');
-        }
-      })();
-      return;
-    }
-
-    try {
-      openPaymentWidget({
-        amount: PREMIUM_PRICE_XOF,
-        userId: user.id,
-        email: user.email,
-        fullname: profile?.full_name ?? (user.user_metadata?.full_name as string | undefined),
-        phone: opts?.phone,
-        onSuccess: (transactionId) => { void verify(transactionId); },
-        onFailed: () => setStatus('failed'),
-        // Fermeture du widget sans paiement : on revient à l'état initial (sans écraser un succès).
-        onClose: () => setStatus((s) => (s === 'paying' ? 'idle' : s)),
-      });
-    } catch (err) {
-      reportError(err, { where: 'useCheckout.open' });
-      setStatus('failed');
-    }
-  }, [user, profile?.full_name, navigate, verify]);
+    void (async () => {
+      try {
+        window.location.assign(await createSaspayCheckout());
+      } catch (err) {
+        reportError(err, { where: 'useCheckout.open' });
+        setStatus('failed');
+      }
+    })();
+  }, [user, navigate]);
 
   const retry = useCallback(() => {
     if (reference) void verify(reference);

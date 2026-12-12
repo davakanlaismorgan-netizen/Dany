@@ -171,7 +171,7 @@ export default function SettingsPage() {
     }
   };
 
-  const handleUpgrade = () => checkout.start({ phone: phone || undefined });
+  const handleUpgrade = () => checkout.start();
 
   const handleSaveNotifs = async () => {
     setNotifSaving(true);

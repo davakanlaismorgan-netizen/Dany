@@ -32,6 +32,6 @@ describe('legalContent', () => {
       for (const s of LEGAL_SLUGS) expect(text(s, 'fr') + text(s, 'en')).not.toContain(bad);
     }
     expect(text('privacy', 'en')).toMatch(/Supabase/);
-    expect(text('privacy', 'en')).toMatch(/KKiaPay/i);
+    expect(text('privacy', 'en')).toMatch(/SasPay/i);
   });
 });
