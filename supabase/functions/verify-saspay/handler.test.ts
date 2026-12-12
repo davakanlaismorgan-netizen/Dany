@@ -58,8 +58,8 @@ Deno.test("paiement valide : Premium activé avec le montant relu chez SasPay", 
   assert.deepEqual(calls, [{ userId: USER, plan: "premium", provider: "saspay-sandbox", transactionId: TX, amount: 17900, method: "online" }]);
   assert.deepEqual(marked, [[REF, TX]]);
   assert.deepEqual(lookups, [[USER, REF]]);
-  assert.equal(urls[0], `https://api.saspay.me/api/v1/checkout-sessions/${SID}/status/`);
-  assert.equal(urls[1], `https://api.saspay.me/api/v1/payments/${TX}/verify/`);
+  assert.equal(urls[0], `https://sandbox-api.saspay.me/api/v1/checkout-sessions/${SID}/status/`);
+  assert.equal(urls[1], `https://sandbox-api.saspay.me/api/v1/payments/${TX}/verify/`);
 });
 
 Deno.test("sans référence : cherche la dernière session non payée de l'utilisateur", async () => {

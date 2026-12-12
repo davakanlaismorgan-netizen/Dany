@@ -1,6 +1,7 @@
 // Logique SasPay partagée (appels API, signature des webhooks, contrôle d'un paiement).
 // Spécification relevée dans la documentation officielle https://docs.saspay.me :
-//   - base : https://api.saspay.me/api/v1 ; authentification « Authorization: Bearer sk_... »
+//   - base : https://api.saspay.me/api/v1 (production, clés sk_live_) ou https://sandbox-api.saspay.me/api/v1
+//     (test, clés sk_test_) ; authentification « Authorization: Bearer sk_... »
 //     (sk_test_... = bac à sable sans argent réel, sk_live_... = production)
 //   - création d'une page de paiement : POST /checkout-sessions/ -> data.id, data.checkout_url
 //   - état d'une session : GET /checkout-sessions/{id}/status/ -> status, transaction_id, transaction_status
@@ -15,6 +16,7 @@
 import { isUuid, type PaidPlan, PLAN_PRICES_XOF, safeEqual } from "./billing.ts";
 
 export const DEFAULT_BASE_URL = "https://api.saspay.me/api/v1";
+export const SANDBOX_BASE_URL = "https://sandbox-api.saspay.me/api/v1";
 
 // La vérification SasPay ne dit pas si le client a payé par mobile money ou par carte.
 export const PAYMENT_METHOD = "online";
@@ -42,7 +44,7 @@ export function readConfig(env: (key: string) => string | undefined): SaspayConf
   } else if (secretKey.startsWith("sk_live_")) sandbox = false;
   else return null;
 
-  const baseUrl = (env("SASPAY_API_BASE_URL") ?? DEFAULT_BASE_URL).trim().replace(/\/+$/, "");
+  const baseUrl = (env("SASPAY_API_BASE_URL") ?? (sandbox ? SANDBOX_BASE_URL : DEFAULT_BASE_URL)).trim().replace(/\/+$/, "");
   try {
     if (new URL(baseUrl).protocol !== "https:") return null;
   } catch {

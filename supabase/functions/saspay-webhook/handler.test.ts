@@ -70,7 +70,7 @@ Deno.test("succès : plan activé pour le propriétaire de la session, montant r
   assert.deepEqual(await body(res), { ok: true });
   assert.deepEqual(calls, [{ userId: USER, plan: "premium", provider: "saspay-sandbox", transactionId: TX, amount: 17900, method: "online" }]);
   assert.deepEqual(marked, [["33333333-3333-4333-8333-333333333333", TX]]);
-  assert.equal(urls.at(-1), `https://api.saspay.me/api/v1/payments/${TX}/verify/`);
+  assert.equal(urls.at(-1), `https://sandbox-api.saspay.me/api/v1/payments/${TX}/verify/`);
 });
 
 Deno.test("transaction pas encore liée : retrouvée parmi les sessions récentes non payées", async () => {

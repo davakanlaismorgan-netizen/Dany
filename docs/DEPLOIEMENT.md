@@ -45,7 +45,7 @@ puis revient sur `/pricing?checkout=<référence>` où `verify-saspay` relit le 
 SasPay avant d'activer Premium. `saspay-webhook` sert de filet de sécurité si le client ferme l'onglet.
 
 1. Créez votre compte marchand sur saspay.me et faites valider votre KYC (nécessaire avant d'obtenir une clé de production).
-2. Récupérez la clé **secrète de test** (`sk_test_...`) dans le tableau de bord. Elle ne va jamais dans le front ni dans Vercel,
+2. Récupérez la clé **secrète de test** (`sk_test_...`) dans l'écran **Développeur** du tableau de bord, en mode Sandbox (ne confondez pas avec le secret de signature d'un webhook, une chaîne de 64 caractères sans préfixe). Le serveur choisit tout seul l'adresse de l'API : `sandbox-api.saspay.me` pour une clé `sk_test_`, `api.saspay.me` pour une clé `sk_live_`. Elle ne va jamais dans le front ni dans Vercel,
    et ne se colle jamais dans un chat : tapez-la directement dans votre terminal.
 3. Secrets et fonctions (le webhook est public grâce à `supabase/config.toml`, pas besoin de `--no-verify-jwt`) :
    ```bash
