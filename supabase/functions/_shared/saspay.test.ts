@@ -15,6 +15,7 @@ import {
 
 const env = (o: Record<string, string>) => (k: string) => o[k];
 const TEST_KEY = { SASPAY_SECRET_KEY: "sk_test_abc", SASPAY_ALLOW_SANDBOX: "true" };
+const LIVE_KEY = { SASPAY_SECRET_KEY: "sk_live_abc" };
 const SID = "22222222-2222-4222-8222-222222222222";
 const TX = "11111111-1111-4111-8111-111111111111";
 const cfg = readConfig(env(TEST_KEY))!;
@@ -53,7 +54,8 @@ Deno.test("readConfig : une clé de test est refusée sans SASPAY_ALLOW_SANDBOX=
 });
 
 Deno.test("readConfig : adresse de l'API en https uniquement, sans barre finale", () => {
-  assert.equal(readConfig(env(TEST_KEY))!.baseUrl, "https://api.saspay.me/api/v1");
+  assert.equal(readConfig(env(TEST_KEY))!.baseUrl, "https://sandbox-api.saspay.me/api/v1");
+  assert.equal(readConfig(env(LIVE_KEY))!.baseUrl, "https://api.saspay.me/api/v1");
   assert.equal(readConfig(env({ ...TEST_KEY, SASPAY_API_BASE_URL: "https://x.example/api/v1/" }))!.baseUrl, "https://x.example/api/v1");
   assert.equal(readConfig(env({ ...TEST_KEY, SASPAY_API_BASE_URL: "http://x.example" })), null);
   assert.equal(readConfig(env({ ...TEST_KEY, SASPAY_API_BASE_URL: "pas une url" })), null);
@@ -75,7 +77,7 @@ Deno.test("createCheckoutSession : requête conforme à la doc, montant en texte
     returnUrl: "https://das.example.com/pricing?checkout=x", metadata: { user_id: "u" },
   }, fetchImpl);
   assert.deepEqual(out, { id: SID, checkoutUrl: "https://pay.saspay.me/checkout/abc" });
-  assert.equal(seen[0].url, "https://api.saspay.me/api/v1/checkout-sessions/");
+  assert.equal(seen[0].url, "https://sandbox-api.saspay.me/api/v1/checkout-sessions/");
   assert.equal(seen[0].init.method, "POST");
   assert.equal((seen[0].init.headers as Record<string, string>).Authorization, "Bearer sk_test_abc");
   const body = JSON.parse(String(seen[0].init.body));
@@ -114,7 +116,7 @@ Deno.test("appels SasPay : erreurs classées (injoignable, refus, introuvable, r
 Deno.test("getSessionState : identifiant validé avant d'être placé dans l'URL", async () => {
   const { seen, fetchImpl } = recorder(() => envelope({ status: "PAID", transaction_id: TX, transaction_status: "SUCCESS" }));
   assert.deepEqual(await getSessionState(cfg, SID, fetchImpl), { status: "PAID", transactionId: TX, transactionStatus: "SUCCESS" });
-  assert.equal(seen[0].url, `https://api.saspay.me/api/v1/checkout-sessions/${SID}/status/`);
+  assert.equal(seen[0].url, `https://sandbox-api.saspay.me/api/v1/checkout-sessions/${SID}/status/`);
   await assert.rejects(getSessionState(cfg, "../../payouts", fetchImpl), code("bad_response"));
   assert.equal(seen.length, 1);
 });
@@ -127,7 +129,7 @@ Deno.test("getSessionState : session sans paiement lancé", async () => {
 Deno.test("verifyPayment : montant décimal en texte converti, identifiant validé", async () => {
   const { seen, fetchImpl } = recorder(() => envelope({ status: "SUCCESS", requested_amount: "17900.00", currency: "XOF" }));
   assert.deepEqual(await verifyPayment(cfg, TX, fetchImpl), { status: "SUCCESS", requestedAmount: 17900, currency: "XOF" });
-  assert.equal(seen[0].url, `https://api.saspay.me/api/v1/payments/${TX}/verify/`);
+  assert.equal(seen[0].url, `https://sandbox-api.saspay.me/api/v1/payments/${TX}/verify/`);
   await assert.rejects(verifyPayment(cfg, "x/../y", fetchImpl), code("bad_response"));
 });
 
